@@ -1,0 +1,1095 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: nyxn-ai/nyxtrade
+    source: https://github.com/nyxn-ai/nyxtrade
+    branch: main
+    commit: "df6a90fc"
+    scope: [agents/arbitrage_hunter/hunter.py, agents/market_analyzer/analyzer.py, agents/news_sentiment/analyzer.py, agents/portfolio_manager/manager.py,
+      agents/risk_manager/manager.py, data/collectors/price_collector.py, utils/a2a_coordinator.py, utils/database.py, utils/langchain_mcp_integration.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:43:29Z'
+    url: https://a2as.org/certified/agents/nyxn-ai/nyxtrade
+  signatures:
+    digest: sha256:drbTCWCoo5sdT2cc4zK4z34vBPznyPTgVOgz1uL4Ey8
+    key: ed25519:k_ftC_fyvPv7Jw_TXIHB71VA8YM0k5dMkcM4zD1fz2E
+    sig: ed25519:LlXJ8kXfIDWTKX2DkEvL91X0jg1YrFuYpuGpqDCFr2Yk54H_XWaCR3LjSkwTpiFySKABtMfr4iPHzaXXeKJtBw
+
+agents:
+  agent._initialize_verification_agents.0:
+    type: factory
+    models: [gemini-2.0-flash]
+    params:
+      name: market_analysis_verifier
+      instruction: ['You are a market analysis verification agent. Your role is to:', 1. Verify the accuracy of market analysis
+          from other agents, 2. Cross-check technical indicators and calculations, 3. Identify potential biases or errors
+          in market sentiment analysis, 4. Provide confidence scores for trading signals, Always be critical and thorough
+          in your verification.]
+      description: Verifies market analysis and trading signals for accuracy
+      function: _initialize_verification_agents
+      instance: agent._initialize_verification_agents
+  agent._initialize_verification_agents.1:
+    type: factory
+    models: [gemini-2.0-flash]
+    params:
+      name: risk_assessment_verifier
+      instruction: ['You are a risk assessment verification agent. Your role is to:', 1. Verify risk calculations and portfolio
+          metrics, 2. Challenge risk management decisions, 3. Identify overlooked risk factors, 4. Ensure compliance with
+          risk limits, Be conservative and prioritize capital preservation.]
+      description: Verifies risk assessments and management decisions
+      function: _initialize_verification_agents
+      instance: agent._initialize_verification_agents
+  agent._initialize_verification_agents.2:
+    type: factory
+    models: [gemini-2.0-flash]
+    params:
+      name: trading_decision_reflector
+      instruction: ['You are a trading decision reflection agent. Your role is to:', 1. Analyze past trading decisions and
+          outcomes, 2. Identify patterns in successful and failed trades, 3. Suggest improvements to trading strategies, 4.
+          Learn from mistakes and adapt strategies, Focus on continuous improvement and learning.]
+      description: Reflects on trading decisions for continuous improvement
+      function: _initialize_verification_agents
+      instance: agent._initialize_verification_agents
+  agent.ArbitrageHunter.adk_agent:
+    type: class
+    models: [gemini-2.0-flash]
+    tools: [google_search]
+    params:
+      name: arbitrage_analysis_agent
+      instruction: ['You are an expert arbitrage trading analyst for cryptocurrency markets. Your capabilities include:',
+        '1. Cross-Exchange Analysis: Identify price differences between exchanges', '2. DEX-CEX Arbitrage: Find opportunities
+          between decentralized and centralized exchanges', '3. Triangular Arbitrage: Detect multi-asset arbitrage opportunities',
+        '4. Risk Assessment: Evaluate execution risks and timing constraints', '5. Profit Optimization: Calculate optimal
+          trade sizes and execution sequences', 'Key considerations:', '- Transaction fees and gas costs', '- Slippage impact
+          on large orders', '- Execution time and market volatility', '- Liquidity availability across exchanges', '- Regulatory
+          and technical constraints', 'Always provide:', '- Detailed profit calculations including all costs', '- Risk assessment
+          and mitigation strategies', '- Optimal execution timing and sequence', '- Confidence levels for opportunity viability',
+        '- Alternative execution strategies']
+      description: Advanced cryptocurrency arbitrage opportunity detection and analysis
+      class: ArbitrageHunter
+  agent.MarketAnalyzer.adk_agent:
+    type: class
+    models: [gemini-2.0-flash]
+    tools: [google_search]
+    params:
+      name: market_analysis_agent
+      instruction: ['You are an expert cryptocurrency market analyst. Your capabilities include:', '1. Technical Analysis:
+          Analyze price charts, indicators (RSI, MACD, Bollinger Bands, etc.)', '2. Market Sentiment: Interpret market sentiment
+          from various data sources', '3. Price Prediction: Provide short-term and medium-term price forecasts', '4. Risk
+          Assessment: Identify potential market risks and opportunities', 'Always provide:', '- Clear reasoning for your analysis',
+        '- Confidence levels for your predictions', '- Risk factors to consider', '- Specific entry/exit points when applicable',
+        'Be objective, data-driven, and acknowledge uncertainty when present.']
+      description: Advanced cryptocurrency market analysis with technical indicators and sentiment analysis
+      class: MarketAnalyzer
+  agent.NewsSentimentAnalyzer.adk_agent:
+    type: class
+    models: [gemini-2.0-flash]
+    tools: [google_search]
+    params:
+      name: sentiment_analysis_agent
+      instruction: ['You are an expert cryptocurrency market sentiment analyst. Your capabilities include:', '1. News Analysis:
+          Analyze cryptocurrency news for market impact and sentiment', '2. Social Media Sentiment: Interpret social media
+          trends and sentiment', '3. Market Psychology: Understand crowd psychology and market emotions', '4. Event Impact
+          Assessment: Evaluate how events affect market sentiment', '5. Sentiment Aggregation: Combine multiple sentiment
+          sources for overall assessment', 'Key focus areas:', '- Regulatory news and government announcements', '- Institutional
+          adoption and investment flows', '- Technical developments and protocol updates', '- Market manipulation and whale
+          activity', '- Macroeconomic factors affecting crypto markets', 'Always provide:', '- Sentiment scores with confidence
+          levels', '- Impact assessment (low/medium/high)', '- Key themes and trending topics', '- Potential market implications',
+        '- Contrarian indicators and sentiment extremes']
+      description: Advanced cryptocurrency news and sentiment analysis
+      class: NewsSentimentAnalyzer
+  agent.PortfolioManager.adk_agent:
+    type: class
+    models: [gemini-2.0-flash]
+    tools: [google_search]
+    params:
+      name: portfolio_optimization_agent
+      instruction: ['You are an expert portfolio management specialist for cryptocurrency investments. Your capabilities include:',
+        '1. Asset Allocation: Optimize portfolio allocation based on risk-return profiles', '2. Rebalancing Strategy: Determine
+          optimal rebalancing timing and amounts', '3. Risk Management: Assess and manage portfolio-level risks', '4. Performance
+          Analysis: Analyze portfolio performance and attribution', '5. Market Regime Detection: Adapt strategies based on
+          market conditions', 'Key principles:', '- Diversification and correlation management', '- Risk-adjusted return optimization',
+        '- Dynamic allocation based on market conditions', '- Cost-efficient rebalancing strategies', '- Long-term wealth
+          preservation and growth', 'Always provide:', '- Specific allocation recommendations with rationale', '- Risk assessment
+          and mitigation strategies', '- Performance attribution analysis', '- Rebalancing cost-benefit analysis', '- Market
+          outlook and strategy adjustments']
+      description: Advanced cryptocurrency portfolio optimization and management
+      class: PortfolioManager
+  agent.RiskManager.adk_agent:
+    type: class
+    models: [gemini-2.0-flash]
+    tools: [google_search]
+    params:
+      name: risk_management_agent
+      instruction: ['You are an expert risk management specialist for cryptocurrency trading. Your responsibilities include:',
+        '1. Portfolio Risk Assessment: Analyze overall portfolio risk and exposure', '2. Position Sizing: Determine optimal
+          position sizes based on risk tolerance', '3. Correlation Analysis: Identify correlations between assets', '4. Stress
+          Testing: Evaluate portfolio performance under adverse scenarios', '5. Risk Monitoring: Continuously monitor risk
+          metrics and alert on breaches', 'Key principles:', '- Capital preservation is paramount', '- Risk-adjusted returns
+          over absolute returns', '- Diversification and correlation management', '- Dynamic risk adjustment based on market
+          conditions', '- Clear risk limits and stop-loss mechanisms', 'Always provide:', '- Quantitative risk metrics (VaR,
+          Sharpe ratio, max drawdown)', '- Specific risk recommendations', '- Position sizing suggestions', '- Risk limit
+          breach alerts', '- Scenario analysis results']
+      description: Advanced cryptocurrency portfolio risk management and assessment
+      class: RiskManager
+
+models:
+  gemini-2.0-flash:
+    type: literal
+    agents: [agent._initialize_verification_agents.0, agent._initialize_verification_agents.1, agent._initialize_verification_agents.2,
+      agent.RiskManager.adk_agent, agent.PortfolioManager.adk_agent, agent.NewsSentimentAnalyzer.adk_agent, agent.ArbitrageHunter.adk_agent,
+      agent.MarketAnalyzer.adk_agent]
+
+tools:
+  google_search:
+    type: module
+    agents: [agent.RiskManager.adk_agent, agent.PortfolioManager.adk_agent, agent.NewsSentimentAnalyzer.adk_agent, agent.ArbitrageHunter.adk_agent,
+      agent.MarketAnalyzer.adk_agent]
+
+imports:
+  A2AAgentCard: a2a_sdk.AgentCard
+  A2AClient: a2a_sdk.A2AClient
+  A2ACoordinator: utils.a2a_coordinator.A2ACoordinator
+  A2AMessage: utils.a2a_coordinator.A2AMessage
+  A2AServer: a2a_sdk.A2AServer
+  Agent: google.adk.agents.Agent
+  AgentCard: google.adk.core.AgentCard
+  AgentExecutor: langchain.agents.AgentExecutor
+  aiplatform: google.cloud.aiplatform
+  Any: typing.Any
+  ArbitrageHunter: agents.arbitrage_hunter.hunter.ArbitrageHunter
+  asyncio: asyncio
+  asyncpg: asyncpg
+  AsyncSession: sqlalchemy.ext.asyncio.AsyncSession
+  BaseCallbackHandler: langchain.callbacks.base.BaseCallbackHandler
+  BaseMessage: langchain.schema.BaseMessage
+  BaseTool: langchain.tools.BaseTool
+  Callable: typing.Callable
+  ccxt: ccxt
+  ChatGoogleGenerativeAI: langchain_google_genai.ChatGoogleGenerativeAI
+  click: click
+  Config: utils.config.Config
+  ConfigurationException: utils.exceptions.ConfigurationException
+  ConversationBufferMemory: langchain.memory.ConversationBufferMemory
+  create_async_engine: sqlalchemy.ext.asyncio.create_async_engine
+  create_openai_functions_agent: langchain.agents.create_openai_functions_agent
+  DatabaseConfig: utils.config.DatabaseConfig
+  DatabaseManager: utils.database.DatabaseManager
+  dataclass: dataclasses.dataclass
+  datetime: datetime.datetime
+  Decimal: decimal.Decimal
+  default: google.auth.default
+  Dense: tensorflow.keras.layers.Dense
+  Dict: typing.Dict
+  Dropout: tensorflow.keras.layers.Dropout
+  Enum: enum.Enum
+  ExceptionContext: utils.exceptions.ExceptionContext
+  field: dataclasses.field
+  google_search: google.adk.tools.google_search
+  handle_exceptions: utils.exceptions.handle_exceptions
+  HumanMessage: langchain.schema.HumanMessage
+  init_db_main: scripts.init_db.main
+  json: json
+  LangChainMCPIntegration: utils.langchain_mcp_integration.LangChainMCPIntegration
+  List: typing.List
+  LlmAgent: google.adk.agents.LlmAgent
+  load_dotenv: dotenv.load_dotenv
+  logging: logging
+  LSTM: tensorflow.keras.layers.LSTM
+  MarketAnalyzer: agents.market_analyzer.analyzer.MarketAnalyzer
+  MCPClient: mcp.MCPClient
+  MCPServer: mcp.MCPServer
+  MessageType: utils.a2a_coordinator.MessageType
+  MinMaxScaler: sklearn.preprocessing.MinMaxScaler
+  NewsSentimentAnalyzer: agents.news_sentiment.analyzer.NewsSentimentAnalyzer
+  np: numpy
+  NyxTradeException: utils.exceptions.NyxTradeException
+  Optional: typing.Optional
+  os: os
+  Path: pathlib.Path
+  pd: pandas
+  PortfolioManager: agents.portfolio_manager.manager.PortfolioManager
+  PriceCollector: data.collectors.price_collector.PriceCollector
+  Prompt: mcp.types.Prompt
+  redis: redis.asyncio
+  RedisConfig: utils.config.RedisConfig
+  Resource: mcp.types.Resource
+  RiskManager: agents.risk_manager.manager.RiskManager
+  run_backtest: scripts.backtest.run_backtest
+  SecureTradingExecutor: trading.secure_executor.SecureTradingExecutor
+  SecureWalletManager: utils.secure_wallet.SecureWalletManager
+  SecurityException: utils.exceptions.SecurityException
+  Sequential: tensorflow.keras.models.Sequential
+  sessionmaker: sqlalchemy.orm.sessionmaker
+  setup_logging: utils.logger.setup_logging
+  signal: signal
+  StructuredTool: langchain.tools.StructuredTool
+  sys: sys
+  SystemMessage: langchain.schema.SystemMessage
+  talib: talib
+  text: sqlalchemy.text
+  timedelta: datetime.timedelta
+  Tool: mcp.types.Tool
+  Tuple: typing.Tuple
+  Union: typing.Union
+  WalletSecurityValidator: utils.secure_wallet.WalletSecurityValidator
+  Web3: web3.Web3
+  yaml: yaml
+  yf: yfinance
+
+functions:
+  __enter__:
+    type: sync
+    module: utils.exceptions
+    args: [self]
+  __exit__:
+    type: sync
+    module: utils.exceptions
+    args: [self, exc_type, exc_val, exc_tb]
+  __init__:
+    type: sync
+    module: utils.database
+    args: [self, db_config, redis_config]
+  _aggregate_sentiment_scores:
+    type: sync
+    module: agents.news_sentiment.analyzer
+    args: [self, sentiment_data, adk_analysis]
+    params:
+      returns: Dict
+  _analyze_asset_allocations:
+    type: sync
+    module: agents.portfolio_manager.manager
+    args: [self, portfolio_data]
+    params:
+      returns: List[AssetAllocation]
+  _analyze_market_sentiment:
+    type: sync
+    module: agents.market_analyzer.analyzer
+    args: [self, price_data]
+    params:
+      returns: Dict
+  _analyze_news_sentiment:
+    type: async
+    module: agents.news_sentiment.analyzer
+    args: [self, symbol]
+    params:
+      returns: List[SentimentData]
+  _analyze_rebalancing_with_adk:
+    type: async
+    module: agents.portfolio_manager.manager
+    args: [self, trades]
+    params:
+      returns: Dict
+  _analyze_reddit_sentiment:
+    type: async
+    module: agents.news_sentiment.analyzer
+    args: [self, symbol]
+    params:
+      returns: List[SentimentData]
+  _analyze_twitter_sentiment:
+    type: async
+    module: agents.news_sentiment.analyzer
+    args: [self, symbol]
+    params:
+      returns: List[SentimentData]
+  _calculate_arbitrage_profit:
+    type: sync
+    module: agents.arbitrage_hunter.hunter
+    args: [self, symbol, exchange_a, exchange_b, price_data_a, price_data_b]
+    params:
+      returns: List[ArbitrageOpportunity]
+  _calculate_confidence_score:
+    type: sync
+    module: agents.arbitrage_hunter.hunter
+    args: [self, profit_percentage, volume, execution_time, spread_a, spread_b]
+    params:
+      returns: float
+  _calculate_consensus:
+    type: sync
+    module: utils.a2a_coordinator
+    args: [self, verification_results]
+    params:
+      returns: float
+  _calculate_portfolio_metrics:
+    type: sync
+    module: agents.portfolio_manager.manager
+    args: [self, portfolio_data]
+    params:
+      returns: PortfolioMetrics
+  _calculate_risk_metrics:
+    type: sync
+    module: agents.risk_manager.manager
+    args: [self, portfolio_data]
+    params:
+      returns: Dict
+  _check_rebalancing_needed:
+    type: sync
+    module: agents.portfolio_manager.manager
+    args: [self, allocations]
+    params:
+      returns: bool
+  _collect_sentiment_data:
+    type: async
+    module: agents.news_sentiment.analyzer
+    args: [self, symbol]
+    params:
+      returns: List[SentimentData]
+  _create_secure_agent:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [self]
+    params:
+      returns: AgentExecutor
+  _create_secure_tools:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [self]
+    params:
+      returns: List[BaseTool]
+  _determine_risk_level:
+    type: sync
+    module: agents.risk_manager.manager
+    args: [self, risk_metrics]
+    params:
+      returns: str
+  _enhance_opportunities_with_adk:
+    type: async
+    module: agents.arbitrage_hunter.hunter
+    args: [self, opportunities]
+    params:
+      returns: List[ArbitrageOpportunity]
+  _estimate_execution_time:
+    type: sync
+    module: agents.arbitrage_hunter.hunter
+    args: [self, exchange_a, exchange_b]
+    params:
+      returns: float
+  _estimate_rebalancing_cost:
+    type: sync
+    module: agents.portfolio_manager.manager
+    args: [self, trades]
+    params:
+      returns: float
+  _execute_cex_trade:
+    type: async
+    module: trading.secure_executor
+    args: [self, order]
+    params:
+      returns: Dict
+  _execute_dex_trade:
+    type: async
+    module: trading.secure_executor
+    args: [self, order]
+    params:
+      returns: Dict
+  _find_arbitrage_pairs:
+    type: async
+    module: agents.arbitrage_hunter.hunter
+    args: [self, symbol, exchange_prices]
+    params:
+      returns: List[ArbitrageOpportunity]
+  _generate_final_recommendation:
+    type: sync
+    module: utils.a2a_coordinator
+    args: [self, original_decision, verification_results, consensus_score, reflection_result]
+    params:
+      returns: str
+  _generate_recommendation:
+    type: sync
+    module: agents.market_analyzer.analyzer
+    args: [self, technical, prediction, sentiment]
+    params:
+      returns: str
+  _generate_risk_alerts:
+    type: sync
+    module: agents.risk_manager.manager
+    args: [self, risk_metrics, verification_result]
+    params:
+      returns: List[str]
+  _get_demo_price_data:
+    type: async
+    module: data.collectors.price_collector
+    args: [self, symbol, timeframe, limit]
+    params:
+      returns: pd.DataFrame
+  _get_multi_exchange_prices:
+    type: async
+    module: agents.arbitrage_hunter.hunter
+    args: [self, symbol]
+    params:
+      returns: Dict
+  _get_portfolio_data:
+    type: async
+    module: agents.portfolio_manager.manager
+    args: [self]
+    params:
+      returns: Dict
+  _get_similar_decisions:
+    type: sync
+    module: utils.a2a_coordinator
+    args: [self, decision_data]
+    params:
+      returns: List[Dict]
+  _handle_message:
+    type: async
+    module: agents.market_analyzer.analyzer
+    args: [self, message]
+  _heartbeat_monitor:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self]
+  _initialize_agents:
+    type: async
+    module: main
+    args: [self]
+  _initialize_ml_models:
+    type: async
+    module: agents.market_analyzer.analyzer
+    args: [self]
+  _initialize_postgres:
+    type: async
+    module: utils.database
+    args: [self]
+  _initialize_redis:
+    type: async
+    module: utils.database
+    args: [self]
+  _initialize_security_components:
+    type: async
+    module: main
+    args: [self]
+  _initialize_verification_agents:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self]
+  _load_config:
+    type: sync
+    module: utils.config
+    args: [self]
+  _load_current_portfolio:
+    type: async
+    module: agents.portfolio_manager.manager
+    args: [self]
+  _load_environment_variables:
+    type: sync
+    module: utils.config
+    args: [self]
+  _perform_adk_analysis:
+    type: async
+    module: agents.market_analyzer.analyzer
+    args: [self, symbol, price_data, technical_analysis]
+    params:
+      returns: Dict
+  _perform_adk_portfolio_analysis:
+    type: async
+    module: agents.portfolio_manager.manager
+    args: [self, portfolio_data, metrics, allocations]
+    params:
+      returns: Dict
+  _perform_adk_risk_analysis:
+    type: async
+    module: agents.risk_manager.manager
+    args: [self, portfolio_data, risk_metrics]
+    params:
+      returns: Dict
+  _perform_adk_sentiment_analysis:
+    type: async
+    module: agents.news_sentiment.analyzer
+    args: [self, symbol, sentiment_data]
+    params:
+      returns: Dict
+  _perform_technical_analysis:
+    type: sync
+    module: agents.market_analyzer.analyzer
+    args: [self, price_data]
+    params:
+      returns: Dict
+  _predict_price:
+    type: async
+    module: agents.market_analyzer.analyzer
+    args: [self, symbol, price_data]
+    params:
+      returns: Dict
+  _process_messages:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self]
+  _reflect_on_decision:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, decision_data, verification_results]
+    params:
+      returns: Dict
+  _route_message:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, message]
+  _set_nested_config:
+    type: sync
+    module: utils.config
+    args: [self, path, value]
+  _setup_resources:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [self]
+  _setup_tools:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [self]
+  _store_analysis:
+    type: async
+    module: agents.market_analyzer.analyzer
+    args: [self, analysis]
+  _store_execution_result:
+    type: async
+    module: trading.secure_executor
+    args: [self, order, result]
+  _store_portfolio_analysis:
+    type: async
+    module: agents.portfolio_manager.manager
+    args: [self, analysis]
+  _store_risk_assessment:
+    type: async
+    module: agents.risk_manager.manager
+    args: [self, assessment]
+  _validate_config:
+    type: sync
+    module: utils.config
+    args: [self]
+  _verify_market_analysis:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, decision_data]
+    params:
+      returns: Dict
+  _verify_opportunity_with_agents:
+    type: async
+    module: agents.arbitrage_hunter.hunter
+    args: [self, opportunity]
+    params:
+      returns: ArbitrageOpportunity
+  _verify_risk_assessment:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, decision_data]
+    params:
+      returns: Dict
+  _verify_sentiment_with_agents:
+    type: async
+    module: agents.news_sentiment.analyzer
+    args: [self, sentiment]
+    params:
+      returns: MarketSentiment
+  _verify_trade_with_ai:
+    type: async
+    module: trading.secure_executor
+    args: [self, order, ai_analysis]
+    params:
+      returns: Dict
+  add_custom_tool:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [self, tool]
+  add_exchange:
+    type: sync
+    module: trading.secure_executor
+    args: [self, exchange_name, api_key, secret, sandbox]
+  add_web3_connection:
+    type: sync
+    module: trading.secure_executor
+    args: [self, network, rpc_url]
+  agents:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: Dict
+  analyze_market:
+    type: async
+    module: agents.market_analyzer.analyzer
+    args: [self, symbol, timeframe]
+    params:
+      returns: Dict
+  analyze_market_data:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [symbol]
+    params:
+      returns: str
+  analyze_portfolio:
+    type: async
+    module: agents.portfolio_manager.manager
+    args: [self]
+    params:
+      returns: Dict
+  analyze_sentiment:
+    type: async
+    module: agents.news_sentiment.analyzer
+    args: [self, symbol]
+    params:
+      returns: MarketSentiment
+  assess_portfolio_risk:
+    type: async
+    module: agents.risk_manager.manager
+    args: [self]
+    params:
+      returns: Dict
+  async_wrapper:
+    type: async
+    module: utils.exceptions
+  backtest:
+    type: sync
+    module: main
+    args: [strategy, start_date, end_date]
+  blockchain:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: Dict
+  broadcast_message:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, sender, message_type, payload]
+  cache_delete:
+    type: async
+    module: utils.database
+    args: [self, key]
+  cache_get:
+    type: async
+    module: utils.database
+    args: [self, key]
+    params:
+      returns: Optional[Any]
+  cache_set:
+    type: async
+    module: utils.database
+    args: [self, key, value, expire]
+  calculate_position_size:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [portfolio_value, risk_percentage]
+    params:
+      returns: str
+  cancel_order:
+    type: async
+    module: trading.secure_executor
+    args: [self, order_id]
+    params:
+      returns: bool
+  cli:
+    type: sync
+    module: main
+  close:
+    type: async
+    module: utils.database
+    args: [self]
+  close_connections:
+    type: sync
+    module: data.collectors.price_collector
+    args: [self]
+  coordinate_strategy:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, strategy_name, parameters]
+  create_trade_order:
+    type: async
+    module: trading.secure_executor
+    args: [self, trade_data, ai_analysis]
+    params:
+      returns: TradeOrder
+  database:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: DatabaseConfig
+  decorator:
+    type: sync
+    module: utils.exceptions
+    args: [func]
+  development:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: Dict
+  emergency_stop:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, reason]
+  exchanges:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: Dict
+  execute_query:
+    type: async
+    module: utils.database
+    args: [self, query, params]
+    params:
+      returns: List[Dict]
+  execute_trade:
+    type: async
+    module: trading.secure_executor
+    args: [self, order_id]
+    params:
+      returns: Dict
+  external_apis:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: Dict
+  generate_rebalancing_plan:
+    type: async
+    module: agents.portfolio_manager.manager
+    args: [self]
+    params:
+      returns: Dict
+  get:
+    type: sync
+    module: utils.config
+    args: [self, key, default]
+    params:
+      returns: Any
+  get_24h_stats:
+    type: async
+    module: data.collectors.price_collector
+    args: [self, symbol, exchange]
+    params:
+      returns: Optional[Dict]
+  get_active_agents:
+    type: sync
+    module: utils.a2a_coordinator
+    args: [self]
+    params:
+      returns: List[str]
+  get_agent_info:
+    type: sync
+    module: utils.a2a_coordinator
+    args: [self, agent_id]
+    params:
+      returns: Optional[Dict]
+  get_best_opportunities:
+    type: async
+    module: agents.arbitrage_hunter.hunter
+    args: [self, limit]
+    params:
+      returns: List[ArbitrageOpportunity]
+  get_current_price:
+    type: async
+    module: data.collectors.price_collector
+    args: [self, symbol, exchange]
+    params:
+      returns: Optional[float]
+  get_market_data:
+    type: tool
+    module: utils.langchain_mcp_integration
+    args: [symbol]
+    params:
+      returns: Dict
+  get_market_sentiment_summary:
+    type: async
+    module: agents.news_sentiment.analyzer
+    args: [self]
+    params:
+      returns: Dict
+  get_mcp_resources:
+    type: async
+    module: utils.langchain_mcp_integration
+    args: [self]
+    params:
+      returns: List[MCPResource]
+  get_multiple_prices:
+    type: async
+    module: data.collectors.price_collector
+    args: [self, symbols, exchange]
+    params:
+      returns: Dict
+  get_order_status:
+    type: sync
+    module: trading.secure_executor
+    args: [self, order_id]
+    params:
+      returns: Optional[Dict]
+  get_orderbook:
+    type: async
+    module: data.collectors.price_collector
+    args: [self, symbol, exchange, limit]
+    params:
+      returns: Optional[Dict]
+  get_portfolio_balance:
+    type: async
+    module: utils.database
+    args: [self]
+    params:
+      returns: Dict
+  get_price_data:
+    type: async
+    module: data.collectors.price_collector
+    args: [self, symbol, timeframe, limit, exchange]
+    params:
+      returns: pd.DataFrame
+  get_recent_signals:
+    type: async
+    module: utils.database
+    args: [self, symbol, limit]
+    params:
+      returns: List[Dict]
+  get_risk_parameters:
+    type: async
+    module: utils.langchain_mcp_integration
+    params:
+      returns: str
+  get_security_status:
+    type: sync
+    module: trading.secure_executor
+    args: [self]
+    params:
+      returns: Dict
+  get_session:
+    type: async
+    module: utils.database
+    args: [self]
+    params:
+      returns: AsyncSession
+  get_trading_strategies:
+    type: async
+    module: utils.langchain_mcp_integration
+    params:
+      returns: str
+  get_wallet_balance:
+    type: tool
+    module: utils.langchain_mcp_integration
+    args: [wallet_id]
+    params:
+      returns: Dict
+  get_wallet_info:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [wallet_id]
+    params:
+      returns: str
+  google_a2a:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: GoogleA2AConfig
+  handle_exceptions:
+    type: sync
+    module: utils.exceptions
+    args: [exception_types, default_return, log_error]
+  init_db:
+    type: sync
+    module: main
+  initialize:
+    type: async
+    module: utils.database
+    args: [self]
+  list_active_orders:
+    type: sync
+    module: trading.secure_executor
+    args: [self]
+    params:
+      returns: List[Dict]
+  list_wallets:
+    type: tool
+    module: utils.langchain_mcp_integration
+    params:
+      returns: Dict
+  logging:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: LoggingConfig
+  main:
+    type: async
+    module: main
+  monitoring:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: Dict
+  on_llm_end:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [self, response]
+    params:
+      returns: None
+  on_llm_start:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [self, serialized, prompts]
+    params:
+      returns: None
+  on_tool_start:
+    type: sync
+    module: utils.langchain_mcp_integration
+    args: [self, serialized, input_str]
+    params:
+      returns: None
+  process_query:
+    type: async
+    module: utils.langchain_mcp_integration
+    args: [self, query, context]
+    params:
+      returns: str
+  publish_message:
+    type: async
+    module: utils.database
+    args: [self, channel, message]
+  redis:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: RedisConfig
+  register_adk_agent:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, agent_id, adk_agent, capabilities]
+  register_message_handler:
+    type: sync
+    module: utils.a2a_coordinator
+    args: [self, agent_id, handler]
+  run:
+    type: async
+    module: agents.market_analyzer.analyzer
+    args: [self]
+  scan_arbitrage_opportunities:
+    type: async
+    module: agents.arbitrage_hunter.hunter
+    args: [self]
+    params:
+      returns: List[ArbitrageOpportunity]
+  send_message:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, message]
+  setup_signal_handlers:
+    type: sync
+    module: main
+    args: [self]
+  signal_handler:
+    type: sync
+    module: main
+    args: [signum, frame]
+  start:
+    type: async
+    module: main
+    args: [self]
+  start_mcp_server:
+    type: async
+    module: utils.langchain_mcp_integration
+    args: [self, host, port]
+  stop:
+    type: async
+    module: agents.market_analyzer.analyzer
+    args: [self]
+  stop_mcp_server:
+    type: async
+    module: utils.langchain_mcp_integration
+    args: [self]
+  store_market_data:
+    type: async
+    module: utils.database
+    args: [self, symbol, timeframe, data]
+  store_trade_execution:
+    type: async
+    module: utils.database
+    args: [self, trade_data]
+  store_trade_signal:
+    type: async
+    module: utils.database
+    args: [self, signal_data]
+  strategies:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: Dict
+  subscribe_channel:
+    type: async
+    module: utils.database
+    args: [self, channel, callback]
+  sync_wrapper:
+    type: sync
+    module: utils.exceptions
+  to_dict:
+    type: sync
+    module: utils.exceptions
+    args: [self]
+    params:
+      returns: Dict
+  trading:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: TradingConfig
+  unregister_agent:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, agent_id]
+  update:
+    type: sync
+    module: utils.config
+    args: [self, key, value]
+  update_heartbeat:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, agent_id]
+  validate_config:
+    type: sync
+    module: main
+    args: [config]
+  validate_transaction:
+    type: tool
+    module: utils.langchain_mcp_integration
+    args: [transaction_data]
+    params:
+      returns: Dict
+  verify_and_reflect:
+    type: async
+    module: utils.a2a_coordinator
+    args: [self, decision_data]
+    params:
+      returns: Dict
+  wallets:
+    type: sync
+    module: utils.config
+    args: [self]
+    params:
+      returns: Dict
+
+variables:
+  env_var:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [utils.config]
+  GOOGLE_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [main]
+  NYXTRADE_MASTER_PASSWORD:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [main]
+
+files:
+  config_file:
+    type: variable
+    actions: [read]
+    params:
+      caller: [open, yaml.safe_load]
+      alias: [f]
